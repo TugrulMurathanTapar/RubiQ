@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="RubiQ - Tamamen tarayıcıda çalışan, Türkçe 3D Rubik Küp simülatörü, adım adım çözücü, WCA zamanlayıcı ve etkileşimli öğrenme rehberi." />
+  <meta name="theme-color" content="#090d16" />
+  <title>RubiQ — 3D Zeka Küpü Simülatörü, Çözücü & Zamanlayıcı</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- Ortam Arka Plan Efektleri -->
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- Konfeti Tuvali -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Üst Gezinme Çubuğu -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#simulator" class="brand" data-tab-link="simulator" aria-label="RubiQ Ana Sayfa">
+        <img src="./assets/favicon.svg" alt="RubiQ Logo" class="brand-icon" />
+        <div class="brand-text">
+          <span class="brand-name">Rubi<span>Q</span></span>
+          <span class="brand-sub">3D Küp Stüdyosu</span>
+        </div>
+      </a>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Ana Menü">
+        <button class="nav-tab is-active" data-tab="simulator" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"/><path d="M12 22V12M12 12l8.5-5M12 12L3.5 7"/></svg>
+          <span>Simülatör</span>
+        </button>
+        <button class="nav-tab" data-tab="solver" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          <span>Çözücü</span>
+        </button>
+        <button class="nav-tab" data-tab="timer" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M19 5l1.5-1.5"/></svg>
+          <span>Zamanlayıcı</span>
+        </button>
+        <button class="nav-tab" data-tab="guide" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Rehber</span>
+        </button>
+        <button class="nav-tab" data-tab="chess" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2 4h-4l2-4z"/><path d="M8 22h8M9 18h6l1-9H8l1 9z"/><path d="M7 22l1-4h8l1 4"/></svg>
+          <span>Satranç</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="btn-sound" class="icon-btn" title="Ses Efektlerini Aç/Kapat" aria-label="Ses Efektleri">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <button id="btn-shortcuts" class="icon-btn" title="Klavye Kısayolları" aria-label="Klavye Kısayolları">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
+        </button>
+        <button id="btn-theme" class="icon-btn" title="Açık / Koyu Tema" aria-label="Tema Değiştir">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- ==================== 1. SİMÜLATÖR SEKMESİ ==================== -->
+    <section id="tab-simulator" class="tab-panel is-active" aria-label="3D Küp Simülatörü">
+      <div class="sim-layout">
+        <!-- Sol: 3D Sahne -->
+        <div class="glass-card sim-stage-card">
+          <div class="stage-topbar">
+            <div class="segmented" id="sim-size-picker" role="group" aria-label="Küp Boyutu">
+              <button data-size="2">2×2</button>
+              <button data-size="3" class="is-active">3×3</button>
+              <button data-size="4">4×4</button>
+            </div>
+
+            <div class="stage-badges">
+              <span class="status-badge is-solved" id="sim-status-badge">Çözüldü</span>
+              <span class="stat-pill"><strong id="sim-move-count">0</strong> hamle</span>
+            </div>
+          </div>
+
+          <div class="cube-viewport-wrap">
+            <div id="sim-cube-container" class="cube-viewport" aria-label="Etkileşimli 3D Rubik Küp"></div>
+            <div class="viewport-hint" id="sim-hint">
+              Etiketten sürükle → yüzü çevir · Boş alandan sürükle → kamerayı döndür
+            </div>
+          </div>
+
+          <div class="stage-bottombar">
+            <div class="btn-group">
+              <button id="sim-undo" class="btn btn-soft" title="Geri Al (Z)" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                Geri Al
+              </button>
+              <button id="sim-redo" class="btn btn-soft" title="Yinele (Y)" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+                Yinele
+              </button>
+            </div>
+
+            <div class="btn-group">
+              <button id="sim-mode-toggle" class="btn btn-soft" title="Fare sürükleme modunu değiştir">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>
+                <span id="sim-mode-label">Akıllı Mod</span>
+              </button>
+              <button id="sim-reset-view" class="btn btn-soft" title="Kamera açısını sıfırla">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                Açıyı Sıfırla
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sağ: Kontroller & Hamle Paneli -->
+        <aside class="sim-sidebar">
+          <!-- Hızlı İşlemler -->
+          <div class="glass-card panel-card">
+            <h2 class="panel-title">Hızlı İşlemler</h2>
+            <div class="action-grid-3">
+              <button id="sim-scramble" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                Karıştır
+              </button>
+              <button id="sim-go-solve" class="btn btn-accent">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+                Çöz (3×3)
+              </button>
+              <button id="sim-reset" class="btn btn-soft">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                Sıfırla
+              </button>
+            </div>
+
+            <div class="scramble-box" id="sim-scramble-box" hidden>
+              <div class="scramble-box-head">
+                <span>Son Karıştırma</span>
+                <button id="sim-copy-scramble" class="mini-link">Kopyala</button>
+              </div>
+              <code id="sim-scramble-text"></code>
+            </div>
+          </div>
+
+          <!-- Hamle Tuşları -->
+          <div class="glass-card panel-card">
+            <div class="panel-head-row">
+              <h2 class="panel-title">Hamle Kontrolleri</h2>
+              <label class="toggle-chip">
+                <input type="checkbox" id="sim-show-slices" />
+                <span>Dilim (M/E/S)</span>
+              </label>
+            </div>
+
+            <div class="move-pad" id="sim-move-pad">
+              <button class="move-btn" data-move="U" title="Üst Saat Yönü">U</button>
+              <button class="move-btn" data-move="U'" title="Üst Ters">U'</button>
+              <button class="move-btn" data-move="U2" title="Üst 180°">U2</button>
+              <button class="move-btn" data-move="D" title="Alt Saat Yönü">D</button>
+              <button class="move-btn" data-move="D'" title="Alt Ters">D'</button>
+              <button class="move-btn" data-move="D2" title="Alt 180°">D2</button>
+
+              <button class="move-btn" data-move="L" title="Sol Saat Yönü">L</button>
+              <button class="move-btn" data-move="L'" title="Sol Ters">L'</button>
+              <button class="move-btn" data-move="L2" title="Sol 180°">L2</button>
+              <button class="move-btn" data-move="R" title="Sağ Saat Yönü">R</button>
+              <button class="move-btn" data-move="R'" title="Sağ Ters">R'</button>
+              <button class="move-btn" data-move="R2" title="Sağ 180°">R2</button>
+
+              <button class="move-btn" data-move="F" title="Ön Saat Yönü">F</button>
+              <button class="move-btn" data-move="F'" title="Ön Ters">F'</button>
+              <button class="move-btn" data-move="F2" title="Ön 180°">F2</button>
+              <button class="move-btn" data-move="B" title="Arka Saat Yönü">B</button>
+              <button class="move-btn" data-move="B'" title="Arka Ters">B'</button>
+              <button class="move-btn" data-move="B2" title="Arka 180°">B2</button>
+            </div>
+
+            <div class="move-pad slice-pad" id="sim-slice-pad" hidden>
+              <button class="move-btn" data-move="M">M</button>
+              <button class="move-btn" data-move="M'">M'</button>
+              <button class="move-btn" data-move="M2">M2</button>
+              <button class="move-btn" data-move="E">E</button>
+              <button class="move-btn" data-move="E'">E'</button>
+              <button class="move-btn" data-move="S">S</button>
+              <button class="move-btn" data-move="S'">S'</button>
+              <button class="move-btn" data-move="x">x</button>
+              <button class="move-btn" data-move="y">y</button>
+              <button class="move-btn" data-move="z">z</button>
+            </div>
+
+            <!-- Özel Hamle Dizisi Çalıştır -->
+            <form id="sim-alg-form" class="inline-form">
+              <input id="sim-alg-input" type="text" placeholder="Algoritma gir (ör. R U R' U')" autocomplete="off" />
+              <button type="submit" class="btn btn-soft btn-sm">Uygula</button>
+            </form>
+          </div>
+
+          <!-- Görünüm & Hız -->
+          <div class="glass-card panel-card">
+            <h2 class="panel-title">Görünüm ve Hız</h2>
+            <div class="setting-row">
+              <span class="setting-label">Küp Stili</span>
+              <div class="segmented segmented-sm" id="sim-style-picker">
+                <button data-style="classic" class="is-active">Klasik</button>
+                <button data-style="stickerless">Mat</button>
+                <button data-style="carbon">Karbon</button>
+                <button data-style="pastel">Pastel</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <span class="setting-label">Animasyon <strong id="sim-speed-label">220 ms</strong></span>
+              <input id="sim-speed-range" type="range" min="0" max="550" step="10" value="220" class="range-input" />
+            </div>
+
+            <div class="setting-row">
+              <span class="setting-label">Merkez Harfleri (U/F/R...)</span>
+              <label class="switch">
+                <input type="checkbox" id="sim-show-labels" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Hamle Geçmişi -->
+          <div class="glass-card panel-card">
+            <div class="panel-head-row">
+              <h2 class="panel-title">Hamle Geçmişi</h2>
+              <button id="sim-copy-history" class="mini-link">Kopyala</button>
+            </div>
+            <div id="sim-history-list" class="history-chips">
+              <span class="muted-text">Henüz hamle yapılmadı.</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 2. ÇÖZÜCÜ SEKMESİ ==================== -->
+    <section id="tab-solver" class="tab-panel" aria-label="Akıllı 3x3 Çözücü">
+      <div class="solver-header glass-card">
+        <div>
+          <h1 class="section-title">Akıllı 3×3 Çözücü</h1>
+          <p class="section-desc">
+            Simülatördeki küpü ya da fiziksel küpünün renklerini 2D açılım üzerinde boyayarak
+            <strong>adım adım Türkçe açıklamalı çözüm</strong> al.
+          </p>
+        </div>
+        <div class="btn-group">
+          <button id="solver-import-sim" class="btn btn-soft">Simülatörden Al</button>
+          <button id="solver-scramble" class="btn btn-soft">Rastgele Karıştır</button>
+          <button id="solver-reset-paint" class="btn btn-soft">Temizle</button>
+          <button id="solver-run" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+            Çözümü Hesapla
+          </button>
+        </div>
+      </div>
+
+      <div class="solver-grid">
+        <!-- Sol: Renk Boyama Editörü -->
+        <div class="glass-card panel-card">
+          <div class="panel-head-row">
+            <h2 class="panel-title">2D Küp Açılımı & Renk Girişi</h2>
+            <span class="muted-text">Merkezler sabittir</span>
+          </div>
+
+          <div class="painter-palette" id="painter-palette" role="group" aria-label="Renk Paleti"></div>
+          <div class="painter-counts" id="painter-color-counts"></div>
+
+          <div class="cube-net-wrap">
+            <div class="cube-net" id="painter-net"></div>
+          </div>
+
+          <div id="solver-error" class="alert-box is-error" hidden></div>
+        </div>
+
+        <!-- Sağ: 3D Çözüm Oynatıcısı -->
+        <div class="glass-card panel-card solver-player-card">
+          <div class="panel-head-row">
+            <h2 class="panel-title">3D Küp &amp; Çözüm Oynatıcı</h2>
+            <div class="btn-group">
+              <label class="toggle-chip" title="Açıkken 3D küp etiketlerine dokunarak doğrudan boyayabilirsin">
+                <input type="checkbox" id="solver-3d-paint-toggle" checked />
+                <span>3D Boya</span>
+              </label>
+              <span class="stat-pill" id="solver-step-pill">0 / 0</span>
+            </div>
+          </div>
+
+          <div id="solver-cube-container" class="cube-viewport cube-viewport-sm"></div>
+          <div class="viewport-hint" style="margin-bottom:4px">
+            Etikete dokun → 3D'de boya · Sürükle → 3D küpü döndür · İki parmak/tekerlek → yakınlaştır
+          </div>
+
+          <div class="player-progress-bar">
+            <div id="solver-progress-fill" class="player-progress-fill"></div>
+          </div>
+
+          <div class="player-current-move" id="solver-current-desc">
+            Çözümü görmek için <strong>Çözümü Hesapla</strong> butonuna bas.
+          </div>
+
+          <div class="player-controls">
+            <button id="solver-first" class="icon-btn" title="Başa Dön" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 19l-7-7 7-7M19 19V5"/></svg>
+            </button>
+            <button id="solver-prev" class="icon-btn" title="Önceki Hamle" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button id="solver-play" class="btn btn-primary" disabled>
+              <span id="solver-play-label">Oynat</span>
+            </button>
+            <button id="solver-next" class="icon-btn" title="Sonraki Hamle" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+            <button id="solver-last" class="icon-btn" title="Sona Git" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 5l7 7-7 7M5 5v14"/></svg>
+            </button>
+          </div>
+          <div class="player-speed-row">
+            <span>Oynatma Hızı</span>
+            <input id="solver-speed-range" type="range" min="120" max="900" step="20" value="360" class="range-input" />
+            <span id="solver-speed-label">360 ms</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aşama Listesi -->
+      <div id="solver-stages-container" class="solver-stages" hidden></div>
+    </section>
+
+    <!-- ==================== 3. ZAMANLAYICI SEKMESİ ==================== -->
+    <section id="tab-timer" class="tab-panel" aria-label="Hız Küpü Zamanlayıcısı">
+      <div class="timer-top-bar glass-card">
+        <div class="segmented" id="timer-size-picker">
+          <button data-size="2">2×2</button>
+          <button data-size="3" class="is-active">3×3</button>
+          <button data-size="4">4×4</button>
+        </div>
+
+        <div class="timer-scramble-area">
+          <div id="timer-scramble-text" class="timer-scramble">—</div>
+          <div class="timer-scramble-actions">
+            <button id="timer-new-scramble" class="mini-link">Yeni Karıştırma</button>
+            <button id="timer-send-to-sim" class="mini-link">Simülatörde Aç</button>
+            <button id="timer-copy-scramble" class="mini-link">Kopyala</button>
+          </div>
+        </div>
+
+        <label class="toggle-chip">
+          <input type="checkbox" id="timer-inspection-toggle" />
+          <span>15sn İnceleme</span>
+        </label>
+      </div>
+
+      <!-- Ana Kronometre Alanı -->
+      <div class="glass-card timer-display-card" id="timer-pad" tabindex="0" role="button" aria-label="Zamanlayıcı Alanı">
+        <div id="timer-status-text" class="timer-status-text">Başlamak için Space tuşuna (veya buraya) basılı tut</div>
+        <div id="timer-readout" class="timer-readout">0.00</div>
+        <div id="timer-last-actions" class="timer-quick-pen" hidden>
+          <button class="btn btn-soft btn-sm" id="timer-last-plus2">+2 Ceza</button>
+          <button class="btn btn-soft btn-sm" id="timer-last-dnf">DNF</button>
+          <button class="btn btn-soft btn-sm" id="timer-last-del">Sil</button>
+        </div>
+      </div>
+
+      <!-- İstatistik Kartları -->
+      <div class="stats-grid">
+        <div class="glass-card stat-card"><span class="stat-label">Son</span><strong class="stat-value" id="stat-last">—</strong></div>
+        <div class="glass-card stat-card"><span class="stat-label">En İyi (PB)</span><strong class="stat-value accent" id="stat-best">—</strong></div>
+        <div class="glass-card stat-card"><span class="stat-label">Ao5</span><strong class="stat-value" id="stat-ao5">—</strong></div>
+        <div class="glass-card stat-card"><span class="stat-label">Ao12</span><strong class="stat-value" id="stat-ao12">—</strong></div>
+        <div class="glass-card stat-card"><span class="stat-label">Ortalama</span><strong class="stat-value" id="stat-mean">—</strong></div>
+        <div class="glass-card stat-card"><span class="stat-label">Çözüm</span><strong class="stat-value" id="stat-count">0</strong></div>
+      </div>
+
+      <!-- Grafik & Geçmiş -->
+      <div class="timer-bottom-grid">
+        <div class="glass-card panel-card">
+          <div class="panel-head-row">
+            <h2 class="panel-title">Performans Grafiği (Son 30)</h2>
+            <span class="muted-text" id="timer-session-label">3×3 Oturumu</span>
+          </div>
+          <div id="timer-chart-container" class="timer-chart-wrap"></div>
+        </div>
+
+        <div class="glass-card panel-card">
+          <div class="panel-head-row">
+            <h2 class="panel-title">Çözüm Geçmişi</h2>
+            <div class="btn-group-inline">
+              <button id="timer-export" class="mini-link">Dışa Aktar</button>
+              <button id="timer-import" class="mini-link">İçe Aktar</button>
+              <input type="file" id="timer-import-file" accept=".json" hidden />
+              <button id="timer-clear" class="mini-link danger">Temizle</button>
+            </div>
+          </div>
+          <div id="timer-history-wrap" class="timer-history-wrap">
+            <p class="muted-text">Henüz kayıtlı çözüm yok.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. REHBER & ALGORİTMALAR SEKMESİ ==================== -->
+    <section id="tab-guide" class="tab-panel" aria-label="Türkçe Öğrenme Rehberi">
+      <div class="guide-layout">
+        <!-- Sol: İçerik -->
+        <div class="guide-main">
+          <div class="glass-card guide-nav-card">
+            <div class="segmented" id="guide-subtabs">
+              <button data-sub="beginner" class="is-active">Başlangıç (7 Adım)</button>
+              <button data-sub="notation">Notasyon</button>
+              <button data-sub="algs">CFOP Algoritmaları</button>
+              <button data-sub="glossary">Sözlük</button>
+            </div>
+          </div>
+
+          <div id="guide-panel-beginner" class="guide-subpanel is-active"></div>
+          <div id="guide-panel-notation" class="guide-subpanel"></div>
+          <div id="guide-panel-algs" class="guide-subpanel">
+            <div class="glass-card panel-card alg-filter-bar">
+              <input id="alg-search" type="search" placeholder="Algoritma veya etiket ara (ör. Sune, T, kenar)..." />
+              <div class="segmented segmented-sm" id="alg-category-filter">
+                <button data-cat="ALL" class="is-active">Tümü</button>
+                <button data-cat="F2L">F2L</button>
+                <button data-cat="OLL">OLL</button>
+                <button data-cat="PLL">PLL</button>
+                <button data-cat="FAV">Favoriler</button>
+              </div>
+            </div>
+            <div id="alg-cards-grid" class="alg-cards-grid"></div>
+          </div>
+          <div id="guide-panel-glossary" class="guide-subpanel"></div>
+        </div>
+
+        <!-- Sağ: Sticky Mini 3D Oynatıcı -->
+        <aside class="guide-demo-aside">
+          <div class="glass-card panel-card sticky-card">
+            <div class="panel-head-row">
+              <h2 class="panel-title">Canlı 3D Önizleme</h2>
+              <button id="guide-demo-reset" class="mini-link">Sıfırla</button>
+            </div>
+            <div id="guide-cube-container" class="cube-viewport cube-viewport-sm"></div>
+            <div class="demo-info">
+              <h3 id="guide-demo-title">Bir algoritma seç</h3>
+              <code id="guide-demo-alg" class="demo-alg-code">R U R' U'</code>
+              <p id="guide-demo-desc" class="muted-text">Herhangi bir karttaki "3D'de Göster" butonuna tıklayarak hareketi canlı izleyebilirsin.</p>
+            </div>
+            <div class="btn-group">
+              <button id="guide-demo-play" class="btn btn-primary" style="flex:1">Tekrar Oynat</button>
+              <button id="guide-demo-to-sim" class="btn btn-soft">Simülatörde Aç</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 5. SATRANÇ BOTU SEKMESİ ==================== -->
+    <section id="tab-chess" class="tab-panel" aria-label="Çevrimdışı Satranç Botu">
+      <div class="chess-layout">
+        <!-- Sol: Tahta + Değerlendirme Çubuğu -->
+        <div class="glass-card chess-board-card">
+          <div class="chess-player-bar">
+            <span class="chess-player-name" id="chess-player-top">RubiQ Bot (Orta)</span>
+            <div class="chess-captured" id="chess-cap-top"></div>
+          </div>
+
+          <div class="chess-board-row">
+            <div class="chess-eval-bar" title="Canlı Pozisyon Değerlendirmesi (Beyaz açısından)">
+              <div class="chess-eval-fill" id="chess-eval-fill" style="height:50%"></div>
+              <span class="chess-eval-text" id="chess-eval-text">0.0</span>
+            </div>
+            <div class="chess-board-wrap" id="chess-board-wrap">
+              <div class="chess-board" id="chess-board" data-board-theme="classic" aria-label="Satranç Tahtası"></div>
+            </div>
+          </div>
+
+          <div class="chess-player-bar">
+            <span class="chess-player-name" id="chess-player-bot">Sen (Beyaz)</span>
+            <div class="chess-captured" id="chess-cap-bot"></div>
+          </div>
+        </div>
+
+        <!-- Sağ: Ayarlar, Durum & Hamle Geçmişi -->
+        <aside class="chess-sidebar">
+          <div class="glass-card panel-card">
+            <div class="chess-status-head">
+              <span class="chess-status-pill" id="chess-status">Oyuna Hazır</span>
+              <span class="muted-text" id="chess-engine-info">100% Çevrimdışı</span>
+            </div>
+            <p class="chess-substatus" id="chess-substatus">Zorluk ve renk seçip &quot;Yeni Oyun Başlat&quot; butonuna tıkla.</p>
+          </div>
+
+          <div class="glass-card panel-card">
+            <h2 class="panel-title">Oyun Ayarları</h2>
+
+            <div class="chess-setting-block">
+              <span class="setting-label">Zorluk Seviyesi</span>
+              <div class="chess-level-grid" id="chess-level-picker" role="group" aria-label="Zorluk Seviyesi">
+                <button type="button" data-level="easy">
+                  <strong>Kolay</strong>
+                  <span>~700 Elo</span>
+                </button>
+                <button type="button" data-level="medium" class="is-active">
+                  <strong>Orta</strong>
+                  <span>~1800 Elo</span>
+                </button>
+                <button type="button" data-level="hard">
+                  <strong>Zor</strong>
+                  <span>2700 Hedef</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="chess-setting-block">
+              <span class="setting-label">Oynayacağın Renk</span>
+              <div class="segmented" id="chess-color-picker" style="width:100%" role="group" aria-label="Renk Seçimi">
+                <button type="button" data-color="white" class="is-active" style="flex:1">♔ Beyaz</button>
+                <button type="button" data-color="black" style="flex:1">♚ Siyah</button>
+                <button type="button" data-color="random" style="flex:1">🎲 Rastgele</button>
+              </div>
+            </div>
+
+            <div class="chess-setting-block">
+              <span class="setting-label">Tahta Teması</span>
+              <div class="segmented segmented-sm" id="chess-theme-picker" style="width:100%">
+                <button type="button" data-btheme="classic" class="is-active" style="flex:1">Klasik</button>
+                <button type="button" data-btheme="wood" style="flex:1">Ahşap</button>
+                <button type="button" data-btheme="slate" style="flex:1">Modern</button>
+              </div>
+            </div>
+
+            <button type="button" id="chess-start" class="btn btn-primary" style="width:100%;margin-top:6px">
+              Yeni Oyun Başlat
+            </button>
+
+            <div class="chess-action-row">
+              <button type="button" id="chess-undo" class="btn btn-soft btn-sm" disabled>Geri Al</button>
+              <button type="button" id="chess-hint" class="btn btn-soft btn-sm" disabled>İpucu</button>
+              <button type="button" id="chess-flip" class="btn btn-soft btn-sm">Çevir</button>
+              <button type="button" id="chess-resign" class="btn btn-soft btn-sm" disabled>Pes Et</button>
+            </div>
+          </div>
+
+          <div class="glass-card panel-card">
+            <div class="panel-head-row">
+              <h2 class="panel-title">Hamle Listesi</h2>
+              <button type="button" id="chess-copy-pgn" class="mini-link">PGN Kopyala</button>
+            </div>
+            <div id="chess-moves-list" class="chess-moves-list">
+              <span class="muted-text">Henüz hamle yapılmadı.</span>
+            </div>
+          </div>
+
+          <p class="chess-honest-note">
+            Tamamen tarayıcıda çalışan PeSTO + Alpha-Beta + PVS + TT + Açılış Kitabı motoru.
+            <strong>Zor</strong> seviyesi sıfır API/WASM kullanarak en yüksek derinlikte (maksimum güçte) oynar.
+          </p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      <strong>RubiQ</strong> — %100 tarayıcıda çalışan, açık ve çevrimdışı uyumlu Türkçe 3D Rubik Küp platformu.
+      <span class="footer-sep">·</span> Verilerin yalnızca senin tarayıcında (<code>localStorage</code>) saklanır.
+    </p>
+  </footer>
+
+  <!-- Piyon Terfi Modalı -->
+  <div id="chess-promo-modal" class="modal-backdrop" hidden>
+    <div class="modal-card glass-card" style="max-width:340px;text-align:center" role="dialog" aria-modal="true" aria-label="Piyon Terfisi">
+      <h2 style="margin:0 0 14px;font-size:1.1rem">Terfi Taşını Seç</h2>
+      <div id="chess-promo-options" class="promo-options"></div>
+    </div>
+  </div>
+
+  <!-- Klavye Kısayolları Modal -->
+  <div id="shortcuts-modal" class="modal-backdrop" hidden>
+    <div class="modal-card glass-card" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+      <div class="modal-head">
+        <h2 id="shortcuts-title">Klavye Kısayolları</h2>
+        <button id="shortcuts-close" class="icon-btn" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="shortcuts-grid">
+        <div><kbd>U</kbd> <kbd>D</kbd> <kbd>L</kbd> <kbd>R</kbd> <kbd>F</kbd> <kbd>B</kbd></div><div>İlgili yüzü saat yönünde çevir</div>
+        <div><kbd>Shift</kbd> + yüz tuşu</div><div>Yüzü saat yönünün tersine çevir (')</div>
+        <div><kbd>M</kbd> <kbd>E</kbd> <kbd>S</kbd></div><div>Orta dilimleri çevir (3×3)</div>
+        <div><kbd>Ctrl</kbd> + <kbd>Z</kbd></div><div>Son hamleyi geri al</div>
+        <div><kbd>Space</kbd></div><div>Zamanlayıcı sekmesinde kronometreyi başlat / durdur</div>
+        <div><kbd>Esc</kbd></div><div>Açık pencereyi kapat / zamanlayıcıyı sıfırla</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Bildirim Alanı -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Yerel Scriptler (Tamamı göreli yollu, sıfır CDN) -->
+  <script src="./js/sound.js"></script>
+  <script src="./js/cube-core.js"></script>
+  <script src="./js/cube-solver.js"></script>
+  <script src="./js/cube-3d.js"></script>
+  <script src="./js/data.js"></script>
+  <script src="./js/timer.js"></script>
+  <script src="./js/painter.js"></script>
+  <script src="./js/chess-engine.js"></script>
+  <script src="./js/chess-ai.js"></script>
+  <script src="./js/chess-ui.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
